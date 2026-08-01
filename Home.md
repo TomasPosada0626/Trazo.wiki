@@ -7,9 +7,9 @@ Trazo es una aplicación web de gestión de proyectos y tareas, desarrollada en 
 El sistema cuenta con autenticación de usuarios, un panel administrativo con filtros, tablas y gráficos (Chart.js), y persistencia de datos en LocalStorage del navegador — sin necesidad de un backend para esta primera entrega.
 
 ## Integrantes del equipo
-- Mateo
-- Hever
-- Tomás Posada (Arquitecto)
+- Mateo Garcia Carreño
+- Hever Andre Alfonso Jimenez
+- Tomás Posada Suarez (Arquitecto)
 
 ## Contenido de la Wiki
 - [[Entregable]]
