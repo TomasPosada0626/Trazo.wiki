@@ -34,81 +34,34 @@ Trazo ofrece una herramienta simple y funcional para el seguimiento de proyectos
 
 ## 3. Diagrama de clases
 
-```mermaid
-classDiagram
-    class Usuario {
-        -id: string
-        -nombre: string
-        -email: string
-        -password: string
-        -rol: RolUsuario
-        +iniciarSesion(email: string, password: string): boolean
-        +cerrarSesion(): void
-    }
-
-    class Proyecto {
-        -id: string
-        -nombre: string
-        -descripcion: string
-        -fechaCreacion: Date
-        -estado: EstadoProyecto
-        -propietarioId: string
-        +crear(): void
-        +editar(): void
-        +eliminar(): void
-    }
-
-    class Tarea {
-        -id: string
-        -nombre: string
-        -descripcion: string
-        -estado: EstadoTarea
-        -prioridad: Prioridad
-        -fechaLimite: Date
-        -proyectoId: string
-        +crear(): void
-        +editar(): void
-        +eliminar(): void
-        +cambiarEstado(nuevoEstado: EstadoTarea): void
-    }
-
-    class RolUsuario {
-        <<enumeration>>
-        ADMINISTRADOR
-        USUARIO
-    }
-
-    class EstadoProyecto {
-        <<enumeration>>
-        ACTIVO
-        FINALIZADO
-        ARCHIVADO
-    }
-
-    class EstadoTarea {
-        <<enumeration>>
-        PENDIENTE
-        EN_PROGRESO
-        COMPLETADA
-    }
-
-    class Prioridad {
-        <<enumeration>>
-        BAJA
-        MEDIA
-        ALTA
-    }
-
-    Usuario "1" --> "0..*" Proyecto : crea
-    Proyecto "1" --> "0..*" Tarea : contiene
-    Usuario --> RolUsuario
-    Proyecto --> EstadoProyecto
-    Tarea --> EstadoTarea
-    Tarea --> Prioridad
-```
+*(pendiente: subir la imagen del diagrama de clases arrastrándola a este editor)*
 
 ---
 
 ## 4. Diagrama de arquitectura
 
-*(pendiente: subir la imagen del diagrama arrastrándola a este editor)*
+```mermaid
+flowchart TD
+    subgraph Navegador["Navegador del cliente"]
+        subgraph App["Aplicación Vue 3"]
+            Router["Vue Router"]
+            Views["Vistas (Views)\nSingle File Components"]
+            Components["Componentes reutilizables\nDataTable · FilterSelect · ChartWidget"]
+            Store["Pinia Store\nauthStore · projectStore · taskStore"]
+            Services["Servicios\nauthService · projectService · taskService"]
+            Models["Modelos\nUsuario · Proyecto · Tarea"]
+        end
+        LocalStorage[("LocalStorage")]
+    end
+
+    ChartJS["Chart.js"]
+
+    Router --> Views
+    Views --> Components
+    Views --> Store
+    Components --> ChartJS
+    Store --> Services
+    Views --> Services
+    Services --> Models
+    Services --> LocalStorage
+```
