@@ -15,3 +15,4 @@ El sistema cuenta con autenticación de usuarios, un panel administrativo con fi
 - [[Entregable]]
 - [[Guía de estilo de programación]]
 - [[Reglas de programación]]
+- [[Pantallazos]]
