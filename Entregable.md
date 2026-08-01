@@ -109,17 +109,6 @@ classDiagram
 
 ---
 
-## 4. Instrucciones globales del proyecto
+## 4. Diagrama de arquitectura
 
-- Proyecto web en Vue 3, con "base de datos" en LocalStorage del navegador.
-- Datos ficticios precargados en LocalStorage al primer uso.
-- Entre 7 y 14 páginas totales, incluyendo obligatoriamente: Home, Login y 5 páginas del sistema.
-- Mínimo 2 páginas exclusivas para administradores.
-- Mínimo 2 páginas con selectores/filtros + tabla + gráfico (Chart.js).
-- Mínimo 2 componentes reutilizables (tabla, selector y/o gráfico).
-- Mínimo 2 librerías JS visuales: Chart.js (obligatoria) + otra a elección del equipo.
-- Mínimo 2 CRUDs sobre clases del diagrama (Proyecto y Tarea).
-- Todas las clases del diagrama deben implementarse.
-- README.md en la raíz con instrucciones de ejecución.
-- Página de Pantallazos en la wiki, enlazada desde Home.
-- Aplicar principios DRY y ETC.
+*(pendiente: subir la imagen del diagrama arrastrándola a este editor)*
