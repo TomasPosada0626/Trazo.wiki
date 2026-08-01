@@ -34,7 +34,74 @@ Trazo ofrece una herramienta simple y funcional para el seguimiento de proyectos
 
 ## 3. Diagrama de clases
 
-*(pendiente: subir la imagen del diagrama de clases arrastrándola a este editor)*
+```mermaid
+classDiagram
+    class Project {
+        -id : String
+        -name : String
+        -description : String
+        -status : String
+        -createdAt : String
+        -users : User[]
+        -sprints : Sprint[]
+        -tasks : Task[]
+        +addSprint(sprint: Sprint) : void
+        +getOverallProgress() : Float
+        +getActiveSprints() : List~Sprint~
+        +addTask(task: task) : void
+    }
+
+    class Sprint {
+        -id : String
+        -name : String
+        -goal : String
+        -startDate : Date
+        -endDate : Date
+        -status : String
+        -totalCommittedPoints : Integer
+        -completedPoints : Integer
+        -project : Project
+        -tasks : Task[]
+        +calculateCompletionPercentage() : Float
+        +calculateVelocity() : Float
+        +getRemainingDays() : Integer
+        +getTotalCompletedPoints() : Integer
+    }
+
+    class User {
+        -id : String
+        -name : String
+        -email : String
+        -role : String
+        -projects : Project[]
+        -tasks : Task[]
+        +getAssignedTask() : List~Task~
+        +getActiveProjects() : List~Projects~
+    }
+
+    class Task {
+        -id : String
+        -title : String
+        -descripion : String
+        -type : TaskType
+        -storyPoints : Integer
+        -priority : String
+        -status : String
+        -createdAt : Date
+        -dueDate : Date
+        -project : Project
+        -sprint : Sprint | null
+        -asignee : User | null
+        +updateStatus(status: String) : void
+        +assingTo(user: User) : void
+    }
+
+    Project "1" -- "0..*" Sprint
+    Project "1" -- "0..*" Task
+    Project -- "0..*" User
+    Sprint "0..1" -- "0..*" Task
+    User "0..1" -- "0..*" Task
+```
 
 ---
 
