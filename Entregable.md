@@ -2,7 +2,8 @@
 
 ## 1. Logo del equipo
 
-*(pendiente: subir la imagen del logo arrastrándola a este editor)*
+<img width="250" height="250" alt="8f8d30e2-418d-41b8-bb7d-abffd7e81a50" src="https://github.com/user-attachments/assets/e2446407-91a5-45a7-88ff-f08eb2be58cb" />
+
 
 **Trazo** — Planifica. Organiza. Entrega.
 
