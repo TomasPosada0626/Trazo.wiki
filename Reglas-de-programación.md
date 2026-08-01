@@ -44,6 +44,13 @@ Estas son las reglas esenciales que todo integrante del equipo debe seguir al pr
 - Toda clase definida en el diagrama de clases del proyecto debe implementarse como un modelo en esta carpeta.
 - Un modelo describe únicamente la forma de los datos (y, cuando aplique, métodos propios del dominio); no contiene lógica de persistencia ni de UI.
 
+## Reglas para utilidades (`src/utils`)
+
+- Aquí solo van funciones puras y reutilizables que no dependen del estado de Vue, de un store ni de LocalStorage (ejemplo: formateo de fechas, validaciones genéricas, cálculos).
+- Cada archivo agrupa utilidades de un mismo dominio (ejemplo: `dateUtils.js`, `validationUtils.js`).
+- Una función de utilidades no importa componentes, servicios ni stores. Si necesita alguna de esas dependencias, no pertenece a esta carpeta.
+- Igual que en los servicios, toda función documenta con JSDoc sus parámetros y su valor de retorno.
+
 ## Reglas para el estado global (`src/stores` — Pinia)
 
 - El estado que se comparte entre vistas (sesión del usuario, filtros activos, etc.) se maneja en un store de Pinia — nunca en variables globales sueltas.
