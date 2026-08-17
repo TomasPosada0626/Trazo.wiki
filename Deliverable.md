@@ -35,6 +35,8 @@ Trazo offers a simple, functional tool for tracking projects and tasks, letting 
 
 ## 3. Class diagram
 
+Domain entities describe data only. Their behavior — the methods below — lives in a matching Service class (`ProjectService`, `SprintService`, `UserService`, `TaskService`), per the project's [[Programming Rules]]: an entity is a plain interface, a service is a class with static methods that operate on it.
+
 ```mermaid
 classDiagram
     class Project {
@@ -46,10 +48,6 @@ classDiagram
         -users : User[]
         -sprints : Sprint[]
         -tasks : Task[]
-        +addSprint(sprint: Sprint) : void
-        +getOverallProgress() : Float
-        +getActiveSprints() : List~Sprint~
-        +addTask(task: task) : void
     }
 
     class Sprint {
@@ -63,10 +61,6 @@ classDiagram
         -completedPoints : Integer
         -project : Project
         -tasks : Task[]
-        +calculateCompletionPercentage() : Float
-        +calculateVelocity() : Float
-        +getRemainingDays() : Integer
-        +getTotalCompletedPoints() : Integer
     }
 
     class User {
@@ -76,8 +70,6 @@ classDiagram
         -role : String
         -projects : Project[]
         -tasks : Task[]
-        +getAssignedTask() : List~Task~
-        +getActiveProjects() : List~Projects~
     }
 
     class Task {
@@ -93,8 +85,30 @@ classDiagram
         -project : Project
         -sprint : Sprint | null
         -asignee : User | null
-        +updateStatus(status: String) : void
-        +assingTo(user: User) : void
+    }
+
+    class ProjectService {
+        +addSprint(project: Project, sprint: Sprint) : void
+        +getOverallProgress(project: Project) : Float
+        +getActiveSprints(project: Project) : List~Sprint~
+        +addTask(project: Project, task: Task) : void
+    }
+
+    class SprintService {
+        +calculateCompletionPercentage(sprint: Sprint) : Float
+        +calculateVelocity(sprint: Sprint) : Float
+        +getRemainingDays(sprint: Sprint) : Integer
+        +getTotalCompletedPoints(sprint: Sprint) : Integer
+    }
+
+    class UserService {
+        +getAssignedTasks(user: User) : List~Task~
+        +getActiveProjects(user: User) : List~Project~
+    }
+
+    class TaskService {
+        +updateStatus(task: Task, status: String) : void
+        +assignTo(task: Task, user: User) : void
     }
 
     Project "1" -- "0..*" Sprint
@@ -102,6 +116,11 @@ classDiagram
     Project -- "0..*" User
     Sprint "0..1" -- "0..*" Task
     User "0..1" -- "0..*" Task
+
+    ProjectService ..> Project : uses
+    SprintService ..> Sprint : uses
+    UserService ..> User : uses
+    TaskService ..> Task : uses
 ```
 
 ---
