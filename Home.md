@@ -1,18 +1,18 @@
 # Trazo
 
-**Planifica. Organiza. Entrega.**
+**Plan. Organize. Deliver.**
 
-Trazo es una aplicación web de gestión de proyectos y tareas, desarrollada en **Vue 3** como parte del curso de Ingeniería de Software para Aplicaciones Web. Permite a los usuarios crear proyectos, administrar las tareas asociadas a cada uno (con estado, prioridad y fecha límite), y hacer seguimiento del avance del trabajo de forma simple y visual.
+Trazo is a project and task management web application, built with **Vue 3** as part of the Software Engineering for Web Applications course. It lets users create projects, manage the tasks associated with each one (with status, priority, and due date), and track work progress in a simple, visual way.
 
-El sistema cuenta con autenticación de usuarios, un panel administrativo con filtros, tablas y gráficos (Chart.js), y persistencia de datos en LocalStorage del navegador — sin necesidad de un backend para esta primera entrega.
+The system includes user authentication, an administrative panel with filters, tables, and charts (Chart.js), and data persistence in the browser's LocalStorage — no backend required for this first delivery.
 
-## Integrantes del equipo
+## Team members
 - Mateo Garcia Carreño
 - Hever Andre Alfonso Jimenez
-- Tomás Posada Suarez (Arquitecto)
+- Tomás Posada Suarez (Architect)
 
-## Contenido de la Wiki
-- [[Entregable]]
-- [[Guía de estilo de programación]]
-- [[Reglas de programación]]
-- [[Pantallazos]]
+## Wiki contents
+- [[Deliverable]]
+- [[Programming Style Guide]]
+- [[Programming Rules]]
+- [[Screenshots]]

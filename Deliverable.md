@@ -1,39 +1,39 @@
-# Entregable 1
+# Deliverable 1
 
-## 1. Logo del equipo
+## 1. Team logo
 
 <img width="250" height="250" alt="8f8d30e2-418d-41b8-bb7d-abffd7e81a50" src="https://github.com/user-attachments/assets/e2446407-91a5-45a7-88ff-f08eb2be58cb" />
 
 
-**Trazo** — Planifica. Organiza. Entrega.
+**Trazo** — Plan. Organize. Deliver.
 
 ---
 
-## 2. Modelo verbal definitivo
+## 2. Final verbal model
 
-### ¿Qué es Trazo?
-Trazo es una aplicación web de gestión de proyectos y tareas, desarrollada como MVP en Vue 3. Está pensada para que un usuario organice su trabajo sin depender de un servidor: toda la información (usuarios, proyectos y tareas) se almacena localmente en el navegador mediante LocalStorage.
+### What is Trazo?
+Trazo is a project and task management web application, built as an MVP in Vue 3. It's designed so a user can organize their work without depending on a server: all information (users, projects, and tasks) is stored locally in the browser via LocalStorage.
 
-### Alcance del proyecto
-- Autenticación de usuarios con roles diferenciados (administrador y usuario estándar).
-- Gestión completa (CRUD) de proyectos.
-- Gestión completa (CRUD) de tareas asociadas a cada proyecto.
-- Panel administrativo con filtros, tablas y gráficos (Chart.js) para visualizar el estado general del sistema.
-- Persistencia de datos en el navegador mediante LocalStorage, con datos ficticios precargados en el primer uso.
+### Project scope
+- User authentication with differentiated roles (administrator and standard user).
+- Full CRUD management of projects.
+- Full CRUD management of tasks associated with each project.
+- Administrative panel with filters, tables, and charts (Chart.js) to visualize the overall state of the system.
+- Data persistence in the browser via LocalStorage, with mock data preloaded on first use.
 
-Fuera de alcance por ahora: backend/API real, base de datos remota, colaboración en tiempo real entre múltiples usuarios.
+Out of scope for now: a real backend/API, a remote database, real-time collaboration between multiple users.
 
-### Actores involucrados
-- **Usuario administrador**: gestiona proyectos y tareas, y accede al panel administrativo con indicadores globales del sistema.
-- **Usuario estándar**: gestiona sus propios proyectos y tareas, sin acceso al panel administrativo.
-- **Docente evaluador**: revisa el cumplimiento de los requisitos de la entrega mediante la documentación y el despliegue.
+### Actors involved
+- **Administrator user**: manages projects and tasks, and accesses the administrative panel with system-wide indicators.
+- **Standard user**: manages their own projects and tasks, without access to the administrative panel.
+- **Evaluating instructor**: reviews compliance with the deliverable's requirements through the documentation and the deployment.
 
-### Beneficio de la propuesta
-Trazo ofrece una herramienta simple y funcional para el seguimiento de proyectos y tareas, permitiendo priorizar, filtrar y visualizar el avance del trabajo sin la complejidad de un backend, como base sólida para escalar después a una arquitectura con servidor real.
+### Value proposition
+Trazo offers a simple, functional tool for tracking projects and tasks, letting users prioritize, filter, and visualize work progress without the complexity of a backend, as a solid foundation to later scale to a real server-based architecture.
 
 ---
 
-## 3. Diagrama de clases
+## 3. Class diagram
 
 ```mermaid
 classDiagram
@@ -106,18 +106,18 @@ classDiagram
 
 ---
 
-## 4. Diagrama de arquitectura
+## 4. Architecture diagram
 
 ```mermaid
 flowchart TD
-    subgraph Navegador["Navegador del cliente"]
-        subgraph App["Aplicación Vue 3"]
+    subgraph Browser["Client browser"]
+        subgraph App["Vue 3 application"]
             Router["Vue Router"]
-            Views["Vistas (Views)\nSingle File Components"]
-            Components["Componentes reutilizables\nDataTable · FilterSelect · ChartWidget"]
+            Views["Views\nSingle File Components"]
+            Components["Reusable components\nDataTable · FilterSelect · ChartWidget"]
             Store["Pinia Store\nauthStore · projectStore · taskStore"]
-            Services["Servicios\nauthService · projectService · taskService"]
-            Models["Modelos\nUsuario · Proyecto · Tarea"]
+            Services["Services\nauthService · projectService · taskService"]
+            Models["Models\nUser · Project · Task"]
         end
         LocalStorage[("LocalStorage")]
     end
