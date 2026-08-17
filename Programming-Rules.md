@@ -35,19 +35,22 @@ These are the essential rules every team member must follow when coding on the V
 ## Rules for services (`src/services`)
 
 - All LocalStorage access logic (create, read, update, delete) lives exclusively in the services layer. No view or component calls `localStorage` directly.
-- Each domain entity has its own service file (example: `projectService.js`, `taskService.js`, `authService.js`).
+- Each domain entity has its own service file (example: `projectService.ts`, `taskService.ts`, `authService.ts`).
+- A service also implements the derived/computed logic assigned to each class in the class diagram (example: `SprintService.calculateVelocity(sprint)`, `ProjectService.getOverallProgress(project)`), since interfaces hold no methods of their own.
 - Keys used in LocalStorage are defined as centralized constants, never as loose strings repeated throughout the code.
 - A service does not import Vue components or manipulate the DOM.
 
-## Rules for models (`src/models`)
+## Rules for interfaces (`src/interfaces`)
 
-- Every class defined in the project's class diagram must be implemented as a model in this folder.
-- A model describes only the shape of the data (and, when applicable, its own domain methods); it contains no persistence or UI logic.
+- Every entity defined in the project's class diagram is implemented as a TypeScript `interface` in this folder (example: `ProjectInterface.ts`, `TaskInterface.ts`).
+- An interface describes only the shape of the data; it contains no domain methods, no persistence logic, and no UI logic.
+- Derived or computed values from the class diagram (its methods, e.g. `getOverallProgress()`, `calculateVelocity()`) are implemented as functions in the corresponding service, not as methods on the interface.
+- File name in PascalCase, ending in `Interface` (example: `ProjectInterface.ts`, `SprintInterface.ts`).
 
 ## Rules for utilities (`src/utils`)
 
 - Only pure, reusable functions that don't depend on Vue state, a store, or LocalStorage go here (example: date formatting, generic validations, calculations).
-- Each file groups utilities from the same domain (example: `dateUtils.js`, `validationUtils.js`).
+- Each file groups utilities from the same domain (example: `dateUtils.ts`, `validationUtils.ts`).
 - A utility function does not import components, services, or stores. If it needs any of those dependencies, it doesn't belong in this folder.
 - Same as with services, every function documents its parameters and return value with JSDoc.
 
@@ -63,10 +66,12 @@ These are the essential rules every team member must follow when coding on the V
 | Components and views | PascalCase | `TaskCard.vue`, `DashboardView.vue` |
 | Variables and functions | camelCase | `getProjectById` |
 | Global constants | UPPER_SNAKE_CASE | `STORAGE_KEY_PROJECTS` |
-| Service files | camelCase + `Service` | `taskService.js` |
+| Service files | camelCase + `Service` | `taskService.ts` |
+| Interface files | PascalCase + `Interface` | `ProjectInterface.ts` |
 
 ## Version control
 
-- Every push to `develop` must go through the architect's review before merging.
+- Changes to `develop` are proposed as a Pull Request, never pushed straight to the branch, so the architect has a place to review and leave feedback.
+- The architect (Tomás) audits every Pull Request against these rules and the [[Programming Style Guide]] before merging: approved PRs are merged, rejected ones get feedback explaining what to fix.
 - Commit messages are descriptive and written in the imperative mood (example: `Add task CRUD`, not `changes` or `fix`).
-- If a commit doesn't follow these rules or those in [[Programming Style Guide]], the architect may revert it and point the team member back to this documentation.
+- If a commit doesn't follow these rules or those in [[Programming Style Guide]], the architect may reject the PR (or revert an already-merged commit) and point the team member back to this documentation.
