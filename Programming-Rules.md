@@ -34,11 +34,29 @@ These are the essential rules every team member must follow when coding on the V
 
 ## Rules for services (`src/services`)
 
-- All LocalStorage access logic (create, read, update, delete) lives exclusively in the services layer. No view or component calls `localStorage` directly.
-- Each domain entity has its own service file (example: `projectService.ts`, `taskService.ts`, `authService.ts`).
+- A service is a class with `static` methods (example: `AuthService.login()`, `ProjectService.getProjects()`). No view or component calls `localStorage`, or a store's raw state, directly — it goes through the service.
+- Each domain entity has its own service file (example: `projectService.ts`, `taskService.ts`, `authService.ts`), exporting a matching class (`ProjectService`, `TaskService`, `AuthService`).
+- A service reads and writes through the entity's Pinia store (`useProjectStore()`, `useTaskStore()`, ...), not through LocalStorage directly — persistence is handled globally by `PiniaConfig` (see below).
 - A service also implements the derived/computed logic assigned to each class in the class diagram (example: `SprintService.calculateVelocity(sprint)`, `ProjectService.getOverallProgress(project)`), since interfaces hold no methods of their own.
-- Keys used in LocalStorage are defined as centralized constants, never as loose strings repeated throughout the code.
 - A service does not import Vue components or manipulate the DOM.
+
+## Rules for stores and seeders (`src/stores` — Pinia)
+
+- Each domain entity has its own store, holding its data as a reactive array (example: `userstore.ts` → `useUserStore()` → `{ users: ref<UserInterface[]>([]) }`). A store holds data only — no logic; that belongs in the matching service.
+- Each store with mock data has a matching seeder file (example: `userseeder.ts` exporting `userSeeder: UserInterface[]`), used to preload the store the first time the app runs.
+- State shared across views that isn't tied to a single entity (active filters, UI flags, etc.) also lives in a Pinia store — never in loose global variables.
+- File names: entity name + `store` / `seeder`, lowercase (example: `userstore.ts`, `userseeder.ts`, `projectstore.ts`, `projectseeder.ts`).
+
+## Persistence (`src/PiniaConfig.ts`)
+
+- `PiniaConfig.init()` is the single entry point for persistence: on first load it seeds every store's initial state from its seeder; on later loads it restores the whole Pinia state tree from one LocalStorage key (`piniaState`); it then watches the whole tree and keeps that key up to date on every change.
+- No service or store reads or writes `localStorage` on its own — persistence is transparent and handled entirely by `PiniaConfig`.
+- `main.ts` calls `app.use(PiniaConfig.init())` instead of `app.use(createPinia())` directly.
+
+## Rules for DTOs (`src/dtos`)
+
+- A DTO describes the shape of data going *into* a service's create/update methods, when it differs from the entity's own interface (example: `CreateProjectDTO = Omit<ProjectInterface, 'id'>`, since the id is generated, not supplied by the form).
+- File name in PascalCase, ending in `DTO` (example: `CreateProjectDTO.ts`).
 
 ## Rules for interfaces (`src/interfaces`)
 
@@ -54,20 +72,17 @@ These are the essential rules every team member must follow when coding on the V
 - A utility function does not import components, services, or stores. If it needs any of those dependencies, it doesn't belong in this folder.
 - Same as with services, every function documents its parameters and return value with JSDoc.
 
-## Rules for global state (`src/stores` — Pinia)
-
-- State shared across views (user session, active filters, etc.) is handled in a Pinia store — never in loose global variables.
-- Each store has a clear, well-defined responsibility (example: `authStore`, `projectStore`).
-
 ## Naming conventions
 
 | Element | Convention | Example |
 |---|---|---|
 | Components and views | PascalCase | `TaskCard.vue`, `DashboardView.vue` |
 | Variables and functions | camelCase | `getProjectById` |
-| Global constants | UPPER_SNAKE_CASE | `STORAGE_KEY_PROJECTS` |
-| Service files | camelCase + `Service` | `taskService.ts` |
+| Global constants | UPPER_SNAKE_CASE | `PINIA_STATE_KEY` |
+| Service files / classes | camelCase file + `Service` class | `authService.ts` → `AuthService` |
 | Interface files | PascalCase + `Interface` | `ProjectInterface.ts` |
+| Store / seeder files | lowercase entity + `store` / `seeder` | `userstore.ts`, `userseeder.ts` |
+| DTO files | PascalCase + `DTO` | `CreateProjectDTO.ts` |
 
 ## Version control
 
