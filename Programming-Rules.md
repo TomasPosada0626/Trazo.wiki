@@ -35,7 +35,7 @@ These are the essential rules every team member must follow when coding on the V
 ## Rules for services (`src/services`)
 
 - A service is a class with `static` methods (example: `AuthService.login()`, `ProjectService.getProjects()`). No view or component calls `localStorage`, or a store's raw state, directly — it goes through the service.
-- Each domain entity has its own service file (example: `projectService.ts`, `taskService.ts`, `authService.ts`), exporting a matching class (`ProjectService`, `TaskService`, `AuthService`).
+- Each domain entity has its own service file, PascalCase and matching the class name exactly (example: `ProjectService.ts`, `TaskService.ts`, `AuthService.ts`).
 - A service reads and writes through the entity's Pinia store (`useProjectStore()`, `useTaskStore()`, ...), not through LocalStorage directly — persistence is handled globally by `PiniaConfig` (see below).
 - A service also implements the derived/computed logic assigned to each class in the class diagram (example: `SprintService.calculateVelocity(sprint)`, `ProjectService.getOverallProgress(project)`), since interfaces hold no methods of their own.
 - A service does not import Vue components or manipulate the DOM.
