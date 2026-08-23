@@ -4,7 +4,7 @@ These are the essential rules every team member must follow when coding on the V
 
 ## General rules
 
-- Every code identifier (variables, functions, classes, components) is written in **English**. Text visible to the user (labels, messages, buttons) is written in **Spanish**.
+- Everything is written in **English** — code identifiers (variables, functions, classes, components) as well as text visible to the user (labels, messages, buttons), for consistency across the whole project.
 - Every function or method must document its parameter types and return value with **JSDoc**.
 - Every environment variable (URLs, keys, flags) is defined in an `.env` file and accessed via `import.meta.env` — never hardcoded in the code.
 - Apply **DRY** (Don't Repeat Yourself) and **ETC** (Easier To Change) principles: before copy-pasting code, evaluate whether it's worth extracting a reusable component, function, or service.
