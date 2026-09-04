@@ -2,16 +2,18 @@
 
 This page shows screenshots of the Trazo application's **3 most important sections**.
 
-*(Pending: the application hasn't been built yet. Once available, screenshots of the 3 most representative views will be taken and added here — for example Login, project/task management, and the administrative panel.)*
+## 1. Login (`LoginView`)
 
-## 1. [Section pending]
+![Login view](login-view.png)
 
-*(screenshot pending)*
+## 2. Task management (`TasksIndexView`)
 
-## 2. [Section pending]
+Table, project/status filters and a "Tasks by type" chart together, backed by the reusable table/select/chart components.
 
-*(screenshot pending)*
+![Task management view](task-management-view.png)
 
-## 3. [Section pending]
+## 3. Dashboard (`DashboardView`)
 
-*(screenshot pending)*
+The role-aware administrative panel: project/range/status filters, indicators, and the Chart.js charts (tasks by status, sprint velocity, workload, and the cross-project distribution).
+
+![Dashboard view](dashboard-view.png)
