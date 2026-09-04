@@ -9,7 +9,7 @@ The system includes user authentication, an administrative panel with filters, t
 ## Team members
 - Mateo Garcia Carreño
 - Hever Andre Alfonso Jimenez
-- Tomás Posada Suarez (Architect)
+- Tomás Posada Suárez (Architect)
 
 ## Wiki contents
 - [[Deliverable]]
