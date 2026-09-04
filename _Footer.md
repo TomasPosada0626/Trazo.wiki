@@ -1,0 +1,1 @@
+This project is developed by: [Mateo Garcia Carreño](https://github.com/mgarciac10), [Hever Andre Alfonso Jimenez](https://github.com/Hever-Alfonso), and [Tomás Posada Suárez](https://github.com/TomasPosada0626).

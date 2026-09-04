@@ -12,7 +12,7 @@
 ## 2. Final verbal model
 
 ### What is Trazo?
-Trazo is a project and task management web application, built as an MVP in Vue 3. It's designed so a user can organize their work without depending on a server: all information (users, projects, and tasks) is stored locally in the browser via LocalStorage.
+Trazo is a project and task management web application, built as an MVP in Vue 3. It's designed so a user can organize their work without depending on a server: all information (users, projects, and tasks) is stored locally in the browser via LocalStorage. There is no separate landing page: the Dashboard is the app's home screen once signed in, and `/login` is the only route outside the authenticated area.
 
 ### Project scope
 - User authentication with differentiated roles (administrator and standard user).
