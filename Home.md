@@ -14,7 +14,7 @@ Our team consists of:
 - Tomás Posada Suárez (Architect)
 
 ## Links
-- [[Deliverable]] - The artifacts of the deliverable 1: team logo, verbal model, class diagram, and architecture diagram.
+- [[Deliverable 1]]
 - [[Programming Style Guide]]
 - [[Programming Rules]]
 - [[Screenshots]]
