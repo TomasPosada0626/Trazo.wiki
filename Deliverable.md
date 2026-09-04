@@ -35,92 +35,112 @@ Trazo offers a simple, functional tool for tracking projects and tasks, letting 
 
 ## 3. Class diagram
 
-Domain entities describe data only. Their behavior — the methods below — lives in a matching Service class (`ProjectService`, `SprintService`, `UserService`, `TaskService`), per the project's [[Programming Rules]]: an entity is a plain interface, a service is a class with static methods that operate on it.
+Domain entities describe data only (a plain `interface` in `src/interfaces`, per [[Programming Rules]]). Their behavior lives in a matching `Service` class with `static` methods; the input shape of a create/update call, when it differs from the entity itself, is described by a DTO in `src/dtos`. Ids are plain incremental integers (`nextId(items)` in `utils/id.ts`), not UUIDs. Only `ProjectInterface`'s DTO pair is shown below for space — every entity follows the same `Omit`/`Partial` pattern.
 
 ```mermaid
 classDiagram
-    class Project {
-        -id : String
-        -name : String
-        -description : String
-        -status : String
-        -createdAt : String
-        -users : User[]
-        -sprints : Sprint[]
-        -tasks : Task[]
+    class ProjectInterface {
+        +id : Int
+        +name : String
+        +description : String
+        +status : ProjectStatus
+        +createdAt : String
+        +memberIds : Int[]
     }
 
-    class Sprint {
-        -id : String
-        -name : String
-        -goal : String
-        -startDate : Date
-        -endDate : Date
-        -status : String
-        -totalCommittedPoints : Integer
-        -completedPoints : Integer
-        -project : Project
-        -tasks : Task[]
+    class SprintInterface {
+        +id : Int
+        +name : String
+        +goal : String
+        +startDate : String
+        +endDate : String
+        +status : SprintStatus
+        +projectId : Int
     }
 
-    class User {
-        -id : String
-        -name : String
-        -email : String
-        -role : String
-        -projects : Project[]
-        -tasks : Task[]
+    class TaskInterface {
+        +id : Int
+        +title : String
+        +description : String
+        +type : TaskType
+        +storyPoints : Int
+        +priority : TaskPriority
+        +status : TaskStatus
+        +createdAt : String
+        +dueDate : String
+        +projectId : Int
+        +sprintId : Int
+        +assigneeId : Int
     }
 
-    class Task {
-        -id : String
-        -title : String
-        -descripion : String
-        -type : TaskType
-        -storyPoints : Integer
-        -priority : String
-        -status : String
-        -createdAt : Date
-        -dueDate : Date
-        -project : Project
-        -sprint : Sprint | null
-        -asignee : User | null
+    class UserInterface {
+        +id : Int
+        +name : String
+        +email : String
+        +password : String
+        +role : UserRole
+    }
+
+    class CreateProjectDTO {
+        <<DTO>>
+        Omit of ProjectInterface, without id/createdAt/memberIds
+    }
+
+    class UpdateProjectDTO {
+        <<DTO>>
+        Partial of CreateProjectDTO
     }
 
     class ProjectService {
-        +addSprint(project: Project, sprint: Sprint) : void
-        +getOverallProgress(project: Project) : Float
-        +getActiveSprints(project: Project) : List~Sprint~
-        +addTask(project: Project, task: Task) : void
+        +getAllUserProjects(userId: Int) : List~ProjectInterface~
+        +create(data: CreateProjectDTO) : ProjectInterface
+        +update(id: Int, changes: UpdateProjectDTO) : void
+        +getOverallProgress(project: ProjectInterface) : Float
+        +addMember(projectId: Int, userId: Int) : void
     }
 
     class SprintService {
-        +calculateCompletionPercentage(sprint: Sprint) : Float
-        +calculateVelocity(sprint: Sprint) : Float
-        +getRemainingDays(sprint: Sprint) : Integer
-        +getTotalCompletedPoints(sprint: Sprint) : Integer
-    }
-
-    class UserService {
-        +getAssignedTasks(user: User) : List~Task~
-        +getActiveProjects(user: User) : List~Project~
+        +getByProject(projectId: Int) : List~SprintInterface~
+        +create(data: CreateSprintDTO) : SprintInterface
+        +calculateVelocity(projectId: Int) : Float
+        +getTotalCompletedPoints(sprint: SprintInterface) : Int
+        +getRemainingDays(sprint: SprintInterface) : Int
     }
 
     class TaskService {
-        +updateStatus(task: Task, status: String) : void
-        +assignTo(task: Task, user: User) : void
+        +getByProject(projectId: Int) : List~TaskInterface~
+        +create(data: CreateTaskDTO) : TaskInterface
+        +updateStatus(task: TaskInterface, status: TaskStatus) : void
+        +assignTo(task: TaskInterface, user: UserInterface) : void
     }
 
-    Project "1" -- "0..*" Sprint
-    Project "1" -- "0..*" Task
-    Project -- "0..*" User
-    Sprint "0..1" -- "0..*" Task
-    User "0..1" -- "0..*" Task
+    class UserService {
+        +getAll() : List~UserInterface~
+        +create(data: CreateUserDTO) : UserInterface
+        +getActiveProjects(user: UserInterface) : Int
+        +getAssignedTasks(user: UserInterface) : List~TaskInterface~
+    }
 
-    ProjectService ..> Project : uses
-    SprintService ..> Sprint : uses
-    UserService ..> User : uses
-    TaskService ..> Task : uses
+    class AuthService {
+        +login(email: String, password: String) : UserInterface
+        +logout() : void
+        +getCurrentUser() : UserInterface
+        +isAdmin() : Bool
+    }
+
+    ProjectInterface "1" --> "0..*" SprintInterface : projectId
+    ProjectInterface "1" --> "0..*" TaskInterface : projectId
+    ProjectInterface "0..*" --> "0..*" UserInterface : memberIds
+    SprintInterface "0..1" --> "0..*" TaskInterface : sprintId
+    UserInterface "0..1" --> "0..*" TaskInterface : assigneeId
+
+    ProjectService ..> ProjectInterface : uses
+    ProjectService ..> CreateProjectDTO : create()
+    ProjectService ..> UpdateProjectDTO : update()
+    SprintService ..> SprintInterface : uses
+    TaskService ..> TaskInterface : uses
+    UserService ..> UserInterface : uses
+    AuthService ..> UserInterface : uses
 ```
 
 ---
@@ -131,24 +151,32 @@ classDiagram
 flowchart TD
     subgraph Browser["Client browser"]
         subgraph App["Vue 3 application"]
-            Router["Vue Router"]
-            Views["Views\nSingle File Components"]
-            Components["Reusable components\nDataTable · FilterSelect · ChartWidget"]
-            Store["Pinia Store\nauthStore · projectStore · taskStore"]
-            Services["Services\nauthService · projectService · taskService"]
-            Models["Models\nUser · Project · Task"]
+            Router["Vue Router\nGuards: requiresAuth / requiresAdmin"]
+            Views["Views (src/views)\nOne SFC per route, PascalCase + View suffix"]
+            Components["Components (src/components/&lt;feature&gt;)\nPascalCase + Component suffix"]
+            Stores["Pinia Stores (src/stores)\nuse&lt;Entity&gt;Store() — data only"]
+            Services["Services (src/services)\nPascalCase classes, static methods"]
+            Interfaces["Interfaces &amp; DTOs\nsrc/interfaces · src/dtos"]
+            Seeders["Seeders (src/seeders)\nMock data per entity"]
+            PiniaConfig["PiniaConfig.init()"]
         end
-        LocalStorage[("LocalStorage")]
+        LocalStorage[("LocalStorage\npiniaState key")]
     end
 
     ChartJS["Chart.js"]
+    CountUp["countup.js"]
 
     Router --> Views
     Views --> Components
-    Views --> Store
-    Components --> ChartJS
-    Store --> Services
     Views --> Services
-    Services --> Models
-    Services --> LocalStorage
+    Components --> ChartJS
+    Components --> CountUp
+    Services --> Stores
+    Services --> Interfaces
+    Stores --> Interfaces
+    Seeders --> PiniaConfig
+    PiniaConfig --> Stores
+    PiniaConfig <--> LocalStorage
 ```
+
+`PiniaConfig.init()` seeds every store from its seeder on first load, or restores the whole Pinia state tree from the `piniaState` LocalStorage key on later loads, then deep-watches it to persist any change. No service or store touches `localStorage` directly — see [[Programming Rules]].
