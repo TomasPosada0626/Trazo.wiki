@@ -35,7 +35,7 @@ Trazo offers a simple, functional tool for tracking projects and tasks, letting 
 
 ## 3. Class diagram
 
-Domain entities describe data only (a plain `interface` in `src/interfaces`, per [[Programming Rules]]). Their behavior lives in a matching `Service` class with `static` methods; the input shape of a create/update call, when it differs from the entity itself, is described by a DTO in `src/dtos`. Ids are plain incremental integers (`nextId(items)` in `utils/id.ts`), not UUIDs. Only `ProjectInterface`'s DTO pair is shown below for space — every entity follows the same `Omit`/`Partial` pattern.
+Domain entities describe data only (a plain `interface` in `src/interfaces`, per [[Programming Rules]]). Their behavior lives in a matching `Service` class with `static` methods; the input shape of a create/update/login call, when it differs from the entity itself, is described by a DTO in `src/dtos`. Ids are plain incremental integers (`nextId(items)` in `utils/id.ts`), not UUIDs. Only `ProjectInterface`'s create/update DTO pair is shown below for space — every entity follows the same `Omit`/`Partial` pattern; `LoginDTO` (`Pick<UserInterface, 'email' | 'password'>`) is shown in full since it is the only DTO not tied to CRUD.
 
 ```mermaid
 classDiagram
@@ -122,10 +122,16 @@ classDiagram
     }
 
     class AuthService {
-        +login(email: String, password: String) : UserInterface
+        +login(credentials: LoginDTO) : UserInterface
         +logout() : void
         +getCurrentUser() : UserInterface
         +isAdmin() : Bool
+    }
+
+    class LoginDTO {
+        <<DTO>>
+        +email : String
+        +password : String
     }
 
     ProjectInterface "1" --> "0..*" SprintInterface : projectId
@@ -141,6 +147,7 @@ classDiagram
     TaskService ..> TaskInterface : uses
     UserService ..> UserInterface : uses
     AuthService ..> UserInterface : uses
+    AuthService ..> LoginDTO : login()
 ```
 
 ---

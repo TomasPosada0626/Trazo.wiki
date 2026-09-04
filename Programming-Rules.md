@@ -89,8 +89,9 @@ import { ProjectService } from '@/services/ProjectService';
 
 ## Rules for DTOs (`src/dtos`)
 
-- A DTO describes the shape of data going *into* a service's create/update methods, when it differs from the entity's own interface (example: `CreateProjectDTO = Omit<ProjectInterface, 'id' | 'createdAt' | 'memberIds'>`, since those three fields are assigned by `ProjectService.create()`, not supplied by the form). An update DTO is typically `Partial<CreateXDTO>`, so a form can send only what changed.
-- File name in PascalCase, ending in `DTO` (example: `CreateProjectDTO.ts`).
+- A DTO describes the shape of data going *into* a service method, when it differs from the entity's own interface (example: `CreateProjectDTO = Omit<ProjectInterface, 'id' | 'createdAt' | 'memberIds'>`, since those three fields are assigned by `ProjectService.create()`, not supplied by the form). An update DTO is typically `Partial<CreateXDTO>`, so a form can send only what changed.
+- Not every DTO wraps create/update input: `LoginDTO = Pick<UserInterface, 'email' | 'password'>` describes `AuthService.login()`'s input the same way, since it also differs from the full entity.
+- File name in PascalCase, ending in `DTO` (example: `CreateProjectDTO.ts`, `LoginDTO.ts`).
 
 ## Rules for interfaces (`src/interfaces`)
 
