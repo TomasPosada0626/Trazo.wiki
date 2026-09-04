@@ -154,6 +154,36 @@ classDiagram
 
 ## 4. Architecture diagram
 
-![Architecture Diagram](architecture-diagram.png)
+```mermaid
+flowchart TD
+    subgraph Browser["Client browser"]
+        subgraph App["Vue 3 application"]
+            Router["Vue Router\nGuards: requiresAuth / requiresAdmin"]
+            Views["Views (src/views)\nOne SFC per route, PascalCase + View suffix"]
+            Components["Components (src/components/&lt;feature&gt;)\nPascalCase + Component suffix"]
+            Stores["Pinia Stores (src/stores)\nuse&lt;Entity&gt;Store() — data only"]
+            Services["Services (src/services)\nPascalCase classes, static methods"]
+            Interfaces["Interfaces &amp; DTOs\nsrc/interfaces · src/dtos"]
+            Seeders["Seeders (src/seeders)\nMock data per entity"]
+            PiniaConfig["PiniaConfig.init()"]
+        end
+        LocalStorage[("LocalStorage\npiniaState key")]
+    end
 
-`PiniaConfig.init()` seeds every store from its seeder on first load, or restores the whole Pinia state tree from the `piniaState` LocalStorage key on later loads, then deep-watches it to persist any change. No service or store touches `localStorage` directly — see [[Programming Rules]]. The editable source (`.drawio`, opens in [diagrams.net](https://app.diagrams.net)) lives at `docs/diagrams/architecture-trazo.drawio` in the main repo.
+    ChartJS["Chart.js"]
+    CountUp["countup.js"]
+
+    Router --> Views
+    Views --> Components
+    Views --> Services
+    Components --> ChartJS
+    Components --> CountUp
+    Services --> Stores
+    Services --> Interfaces
+    Stores --> Interfaces
+    Seeders --> PiniaConfig
+    PiniaConfig --> Stores
+    PiniaConfig <--> LocalStorage
+```
+
+`PiniaConfig.init()` seeds every store from its seeder on first load, or restores the whole Pinia state tree from the `piniaState` LocalStorage key on later loads, then deep-watches it to persist any change. No service or store touches `localStorage` directly — see [[Programming Rules]].
