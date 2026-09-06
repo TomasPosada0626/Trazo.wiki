@@ -61,7 +61,7 @@
 
 # Views
 - Define every view as a Single File Component, file name in PascalCase ending in `View` (example: `LoginView.vue`, `ProjectsIndexView.vue`).
-- The structure of the view files is: `<script setup>` then `<template>` — no `<style>` block; all styling is Tailwind utility classes.
+- The structure of the view files is: `<script setup>` then `<template>` — no `<style>` block; all styling is Tailwind utility classes. The one exception is theming a third-party component that ships its own CSS classes (example: vue-cal on the sprints screen): a scoped `<style>` block with `:deep()` is the only way to reach into markup Tailwind utility classes cannot target, and it goes last in the file.
 - Comment each section in the script tag.
 - The section order in the script tag is:
   - external imports
@@ -82,7 +82,12 @@
 - Components are grouped into a subfolder per feature (`ui/`, `dashboard/`, `projects/`, `sprints/`, `tasks/`, `users/`, `layout/`) instead of one flat folder. `ui/` is the exception: it holds domain-agnostic primitives any feature can reuse.
 - A component receives data only via `props` and communicates changes via `emits` — it never mutates its parent's state directly.
 - Every `prop` declares a type, and when applicable, `default` and `required`.
-- A reusable component does not import a service or access LocalStorage — that information arrives from outside via props. (`SprintFormComponent` is a known, tracked exception: it still reads `SprintService`/`TaskService` directly, pending a follow-up to move those calls into the owning view.)
+- A reusable component does not import a service or access LocalStorage — that information arrives from outside via props.
+- When a component genuinely needs to resolve a service (example: the session, for the sidebar's user info and logout), that logic moves up to the nearest ancestor that both needs it and is not itself a reusable component — a view, or a layout (see below).
+
+# Layouts
+- A layout (example: `src/layouts/AppLayout.vue`) is the route-level shell mounted directly by the router — the one place a page-chrome component is allowed to resolve a service, since it is nobody's reusable child.
+- File name in PascalCase, no `Component` suffix, and lives in `src/layouts`, not `src/components` — a component under `src/components` must stay free of service imports, so anything that needs one does not belong there.
 
 # Persistence
 - `PiniaConfig.init()` (`src/PiniaConfig.ts`) is the single entry point for persistence: on first load it seeds every store from its seeder; on later loads it restores the whole Pinia state tree from one LocalStorage key (`piniaState`); it then watches the whole tree and keeps that key up to date on every change.
