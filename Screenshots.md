@@ -2,16 +2,18 @@
 
 This page shows screenshots of the Trazo application's **3 most important sections**.
 
-*(Pending: screenshots of the 3 most representative views — Login, Task management, and the Dashboard — will be added here.)*
+## 1. Login (`LoginView`)
 
-## 1. [Section pending]
+![Login view](login-view.png)
 
-*(screenshot pending)*
+## 2. Dashboard (`DashboardView`)
 
-## 2. [Section pending]
+The role-aware home screen every signed-in user lands on: project/range/status filters, indicators, and four Chart.js charts (tasks by status, sprint velocity, workload by assignee, and the cross-project task distribution).
 
-*(screenshot pending)*
+![Dashboard view](dashboard-view.png)
 
-## 3. [Section pending]
+## 3. Sprints (`SprintsIndexView`)
 
-*(screenshot pending)*
+Sprint management: a vue-cal month timeline plots every sprint across its real start/end dates and status colour, above the project/status filters and the reusable table.
+
+![Sprints view](sprints-view.png)
