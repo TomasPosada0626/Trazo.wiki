@@ -33,10 +33,14 @@ Trazo offers a simple, functional tool for tracking projects and tasks, letting 
 
 ## 3. Class diagram
 
-_Pending — to be added._
+The four persisted entities — `User`, `Project`, `Sprint`, and `Task` — with their attributes, CRUD/getter/setter operations, and the multiplicities between them (a user belongs to many projects and tasks; a project owns many sprints; a sprint schedules many tasks).
+
+![Class diagram](class-diagram.png)
 
 ---
 
 ## 4. Architecture diagram
 
-_Pending — to be added._
+`frontend/src`, layered by architectural role: components and views at the top, services and Pinia stores in the middle, DTOs and interfaces shaping the data between them. Nginx (Docker, GCP Compute Engine) only ever serves the compiled build once — everything else, routing included, runs client-side.
+
+![Architecture diagram](architecture-diagram.png)
