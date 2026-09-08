@@ -43,4 +43,4 @@ The four persisted entities — `User`, `Project`, `Sprint`, and `Task` — with
 
 `frontend/src`, layered by architectural role: the router resolves a view at the top, which composes layouts and components below it; services and Pinia stores handle business logic and state further down, with DTOs and interfaces shaping the data on the right. Nginx (Docker, GCP Compute Engine) only ever serves the compiled build once — everything else, routing included, runs client-side.
 
-![Architecture diagram](architecture-diagram.png)
+<img width="900" height="920" alt="architecture-diagram" src="https://github.com/user-attachments/assets/588eb367-277a-4b0e-a701-988c46f2330f" />
