@@ -35,7 +35,7 @@ Trazo offers a simple, functional tool for tracking projects and tasks, letting 
 
 The four persisted entities — `User`, `Project`, `Sprint`, and `Task` — with their attributes, CRUD/getter/setter operations, and the multiplicities between them (a user belongs to many projects and tasks; a project owns many sprints; a sprint schedules many tasks).
 
-![Class diagram](class-diagram.png)
+<img width="1536" height="1024" alt="class_diagram" src="https://github.com/user-attachments/assets/42094d8f-2b74-4fd4-b54d-164e0afe932b" />
 
 ---
 
