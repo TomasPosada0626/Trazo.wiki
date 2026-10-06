@@ -24,7 +24,7 @@
 ### Functions
 - A service's `static` methods never use the `public` keyword — TypeScript members are public by default.
 - Apply **DRY** and **ETC**: before copy-pasting code, evaluate whether it's worth extracting a reusable component, function, or service.
-- No commit may break the build (`npm run build`) or fail the linter (see [[Programming Style Guide]]).
+- No commit may break the build (`npm run build`) or fail the linter (see [[Frontend Style Guide]]).
 
 # Routes
 - Associate a view (`src/views`) to each route, never a bare component.
@@ -96,6 +96,6 @@
 
 # Version Control
 - Changes to `develop` are proposed as a Pull Request, never pushed straight to the branch, so the architect has a place to review and leave feedback.
-- The architect (Tomás) audits every Pull Request against these rules and the [[Programming Style Guide]] before merging: approved PRs are merged, rejected ones get feedback explaining what to fix.
+- The architect (Tomás) audits every Pull Request against these rules and the [[Frontend Style Guide]] before merging: approved PRs are merged, rejected ones get feedback explaining what to fix.
 - Commit messages are descriptive and written in the imperative mood (example: `Add task CRUD`, not `changes` or `fix`).
 - If a commit doesn't follow these rules, the architect may reject the PR (or revert an already-merged commit) and point the team member back to this documentation.
