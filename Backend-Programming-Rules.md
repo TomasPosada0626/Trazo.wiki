@@ -44,7 +44,7 @@
 # DTOs and Validation
 - Every input contract is a class-based DTO, validated with `class-validator` decorators (`@IsString`, `@IsInt`, `@IsIn`, `@IsOptional`, `@MaxLength`, `@Min`, etc.).
 - String fields that must not carry stray whitespace use the shared `@Trim()` decorator (`src/common/trim.decorator.ts`), applied before the validators that check the value.
-- Keep update DTOs as `PartialType(CreateXDto)` — never hand-duplicated field by field.
+- Keep update DTOs as `PartialType(CreateXDto)` — never hand-duplicated field by field. When a field is immutable after creation (example: `UpdateSprintDto` can't move a sprint to another project), wrap `OmitType(CreateXDto, [...])` before `PartialType` instead of leaving that field editable.
 
 # Entities and Persistence
 - Use TypeORM decorators for every column and relation.
