@@ -4,7 +4,7 @@
 
 Trazo is a project and task management web application, built with **Vue 3** as part of the Software Engineering for Web Applications course. It lets users create projects, manage the tasks associated with each one (with status, priority, and due date), and track work progress in a simple, visual way.
 
-The system includes user authentication, an administrative panel with filters, tables, and charts (Chart.js), and data persistence in the browser's LocalStorage — no backend required for this first delivery. There is no separate landing page: the Dashboard is the app's home screen once signed in.
+The system includes user authentication, an administrative panel with filters, tables, and charts (Chart.js), and — starting with Delivery 1 Part 2 — a NestJS + TypeORM backend that replaced the original browser-only LocalStorage persistence. There is no separate landing page: the Dashboard is the app's home screen once signed in.
 
 ## The Team
 
@@ -15,6 +15,9 @@ Our team consists of:
 
 ## Links
 - [[Deliverable 1]]
-- [[Programming Style Guide]]
-- [[Programming Rules]]
+- [[Deliverable 1.2]]
+- [[Frontend Style Guide]]
+- [[Frontend Programming Rules]]
+- [[Backend Style Guide]]
+- [[Backend Programming Rules]]
 - [[Screenshots]]
