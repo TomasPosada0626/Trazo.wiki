@@ -71,6 +71,25 @@ The SPA's own layers, each tagged with the MVVM role it plays, with its real pac
 
 ## 4. Backend Architecture Diagram
 
-The API's own layers (guards → controllers → services → entities → database) and the path a request takes through them.
+The API's layers as horizontal bands, with the six feature modules aligned in columns across them, so a single request reads top to bottom as one straight path.
 
-> _Pending — tracked in [issue #58](https://github.com/TomasPosada0626/Trazo/issues/58)._
+![Backend architecture diagram](backend-architecture-diagram.png)
+
+**The layers, in the order a request crosses them**
+
+| Layer | What it does | Rule it enforces |
+| ----- | ------------ | ---------------- |
+| `src` | `main.ts` boots the app (`api` prefix, CORS, global `ValidationPipe`); `app.module.ts` is the composition root | Configuration comes from the environment, never hardcoded |
+| **Modules** | One `*.module.ts` per feature, each declaring its own controller and providers | Every feature module is registered in `AppModule` |
+| **Guards** | `AuthGuard` validates the `Bearer` token on every protected route; `AdminGuard` additionally gates writes and all of `/users` | Reads are open to any signed-in user; writes are admin-only |
+| **Controllers** | Route mapping and request/response orchestration only, with the body validated against the `dto/` package below each one | No business logic in a controller; primitives parsed with Nest pipes |
+| **Services** | Every business rule and validation | Throws Nest HTTP exceptions, never a plain `Error` |
+| **Entities** | TypeORM mapping; repositories are injected into the services above | Relations state their `onDelete` behaviour explicitly |
+| **SQLite** | `better-sqlite3`, path from `SQLITE_PATH` | Only the four modules that inject a repository reach it |
+
+**What the diagram makes explicit about Trazo specifically**
+
+- `src/auth` owns no entity and no `dto/` folder: `signIn` takes `email` and `password` as `@Body` params, and it reads users through `UsersService` rather than its own repository.
+- `src/home` has only a controller and a module — no service, no data.
+- `projects/events/project-user-removed.event.ts` is the one cross-module contract: `ProjectsService` emits it through `EventEmitter2` and `TasksService` handles it with `@OnEvent` to unassign that user's tasks. It is drawn in the shared band rather than as an arrow between the two services, which is what keeps the module columns free of crossing lines.
+- `common/`, `types/`, `interfaces/auth/` and `seeders/` sit in the shared band because they are imported across layers and have no wiring of their own.
