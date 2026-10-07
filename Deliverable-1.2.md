@@ -42,9 +42,30 @@ The view grouping mirrors the real access rules in `router/index.ts`: the `admin
 
 ## 3. Frontend Architecture Diagram
 
-The SPA's own layers (`views` → `components` → `services` → the Axios client) and how they relate to the API over the network.
+The SPA's own layers, each tagged with the MVVM role it plays, with its real packages and files. The client reaches the app over HTTP; `src/router/index.ts` resolves the route, and from there the dependencies run downward to the single layer that leaves the browser.
 
-> _Pending — tracked in [issue #58](https://github.com/TomasPosada0626/Trazo/issues/58)._
+![Frontend architecture diagram](frontend-architecture-diagram.png)
+
+**The layers**
+
+| Layer | MVVM | What it holds |
+| ----- | ---- | ------------- |
+| `src/components/` | V | 22 presentational components in 7 packages: `shared/` (domain-agnostic primitives), `layout/`, `dashboard/`, `projects/`, `sprints/`, `tasks/`, `users/` |
+| `src/views/` | VM / V | The 14 route components, one package per entity plus `dashboard/` and `login/` |
+| `src/layouts/` | V | `AppLayout.vue` — the route-level shell the router mounts for every `/app` route |
+| `src/stores/` | VM | `authstore.ts`, the only remaining Pinia store: it holds the session, since entity data now lives in the API |
+| `src/services/` | M | The five services — the single place in the SPA that performs HTTP calls |
+| `src/dtos/` | M | Per-entity `Create`/`Update` payload shapes sent to the API |
+| `src/interfaces/` | M | The shapes the API returns |
+| `src/types/` | M | Shared domain unions (statuses, roles, priorities) |
+| `src/utils/` | — | Pure helpers with no state and no network access |
+| `src/assets/` | — | The Tailwind entry stylesheet |
+
+**Rules the arrows encode**
+
+- A view never talks to a store directly; it goes through a service. The only HTTP boundary is `src/services/`, which calls the API through the shared Axios client (`src/AxiosConfig.ts`), and that client is what attaches the `Bearer` token.
+- Components receive everything through `props` and emit changes; they import no service, which is why no arrow leaves that layer toward the model side.
+- `src/router/index.ts` is not a layer: it is the entry point, and its `beforeEach` guard is what enforces `requiresAuth` / `requiresAdmin` / `guestOnly` before a view ever renders.
 
 ---
 
