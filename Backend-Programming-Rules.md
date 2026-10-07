@@ -1,6 +1,6 @@
 # General Rules
 ### Case and Naming
-- Folders in `src/` are singular, grouped by feature/module (`auth`, `users`, `projects`, `sprints`, `tasks`, `home`, `common`, `seeders`, `types`, `interfaces`) — not by technical layer.
+- Folders in `src/` are singular, grouped by feature/module (`auth`, `users`, `projects`, `sprints`, `tasks`, `common`, `seeders`, `types`, `interfaces`) — not by technical layer.
 - DTO file names use kebab-case with the Nest suffix (example: `create-project.dto.ts`, `update-task.dto.ts`).
 - Classes, interfaces, and type aliases use PascalCase (example: `TasksService`, `CreateTaskDto`, `TaskStatus`).
 - Variables and functions use camelCase.

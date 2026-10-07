@@ -33,8 +33,8 @@ How the clients reach the application, how the Vue 3 SPA talks to the NestJS API
 1. Any modern browser requests the SPA over HTTP; `src/router/index.ts` resolves the route and its `beforeEach` guard checks the session and role before rendering a view.
 2. Views talk only to `src/services`, which are the single place that performs HTTP calls (through the shared Axios client, which attaches the `Bearer` token).
 3. Those services call the REST API under the `/api` prefix.
-4. `app.module.ts` wires the six feature modules. `src/auth` is drawn two-way because every other module depends on its guards while `AuthService` itself depends on `UsersService`.
-5. Only the four modules that inject a TypeORM repository — `projects`, `sprints`, `tasks`, `users` — reach SQLite. `auth` reads users through `UsersService`, and `home` holds no data.
+4. `app.module.ts` wires the five feature modules. `src/auth` is drawn two-way because every other module depends on its guards while `AuthService` itself depends on `UsersService`.
+5. Only the four modules that inject a TypeORM repository — `projects`, `sprints`, `tasks`, `users` — reach SQLite. `auth` reads users through `UsersService` instead of injecting a repository of its own.
 
 The view grouping mirrors the real access rules in `router/index.ts`: the `admin` package holds the nine routes flagged `requiresAdmin` (all of projects, sprints and users), `auth` holds the `guestOnly` login, and the remaining views are open to any signed-in user.
 
@@ -83,7 +83,7 @@ The SPA's own layers, each tagged with the MVVM role it plays, with its real pac
 | ---- | ------------- | ---------------- |
 | `src` | `main.ts` boots the app (`api` prefix, CORS, global `ValidationPipe`); `app.module.ts` is the composition root | Configuration comes from the environment, never hardcoded |
 | A module column | One `*.module.ts`, `*.controller.ts` and `*.service.ts` per feature, with its `dto/` and `entities/` packages below | Every feature module is registered in `AppModule`; no business logic in a controller |
-| `src/auth` | The two guards plus the signing constants: `AuthGuard` validates the `Bearer` token, `AdminGuard` gates writes and all of `/users` | Reads are open to any signed-in user; writes are admin-only |
+| `src/auth` | The two guards, the signing constants and the `SignInDto` the login body is validated against: `AuthGuard` validates the `Bearer` token, `AdminGuard` gates writes and all of `/users` | Reads are open to any signed-in user; writes are admin-only |
 | `dto/` | The `Create`/`Update` shapes each controller validates its body against | Validated by the global pipe with `whitelist` and `forbidNonWhitelisted` |
 | `entities/` | The TypeORM mapping, whose repository is injected into the service above it | Relations state their `onDelete` behaviour explicitly |
 | `SQLite` | `better-sqlite3`, path from `SQLITE_PATH` | Only the four modules that inject a repository reach it |
@@ -94,11 +94,11 @@ The SPA's own layers, each tagged with the MVVM role it plays, with its real pac
 Every connector is orthogonal and runs in its own lane, so none of them cross. That is also why the columns sit in this order:
 
 - `app.module.ts` fans out through one distribution bus to all five modules — that is the DI wiring, nothing more.
-- The four modules that inject a TypeORM repository — `projects`, `sprints`, `tasks`, `users` — are grouped together on the left so their drops meet in a single collector bus before reaching SQLite. `auth` is deliberately left out of that bus: it owns no entity and no `dto/` folder, since `signIn` takes `email` and `password` as `@Body` params.
+- The four modules that inject a TypeORM repository — `projects`, `sprints`, `tasks`, `users` — are grouped together on the left so their drops meet in a single collector bus before reaching SQLite. `auth` is deliberately left out of that bus: it owns no entity, since it reads users through `UsersService` rather than injecting a repository of its own. It does keep a `dto/`, holding the `SignInDto` that the global pipe validates the login body against.
 - `auth` sits beside `users` because that is the module it actually reads through, which turns a long diagonal into one short two-way arrow.
 - The arrow into `src/common`/`src/types` and the one into `src/interfaces` each stand for all five modules, as the notes beside them say: `UserRequestInterface` in particular is read by every controller.
 
 **Two details specific to Trazo**
 
 - `projects/events/project-user-removed.event.ts` is the one cross-module contract: `ProjectsService` emits it through `EventEmitter2` and `TasksService` handles it with `@OnEvent` to unassign that user's tasks. It is drawn inside the `projects` column, as the package it really lives in, rather than as an arrow across the diagram.
-- `src/home` and `src/seeders` are left out on purpose. The first is scaffolding with a controller and a module but no service and no data; the second is a one-off CLI script used to populate a fresh database. Neither takes part in serving a request, so neither belongs in an architecture view.
+- `src/seeders` is left out on purpose: it is a one-off CLI script that populates a fresh database, so it takes no part in serving a request and does not belong in an architecture view. (`src/home`, the Nest scaffolding module, was removed from the project altogether — it had a controller and a module but no service and no data.)
