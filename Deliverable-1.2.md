@@ -73,25 +73,32 @@ The SPA's own layers, each tagged with the MVVM role it plays, with its real pac
 
 ## 4. Backend Architecture Diagram
 
-The API's layers as horizontal bands, with the six feature modules aligned in columns across them, so a single request reads top to bottom as one straight path.
+`app.module.ts` as the composition root, the five feature modules as columns carrying their own controller, module, service and folder packages, and SQLite at the bottom flanked by the packages every module imports.
 
 ![Backend architecture diagram](backend-architecture-diagram.png)
 
-**The layers, in the order a request crosses them**
+**What each part is**
 
-| Layer | What it does | Rule it enforces |
-| ----- | ------------ | ---------------- |
+| Part | What it holds | Rule it enforces |
+| ---- | ------------- | ---------------- |
 | `src` | `main.ts` boots the app (`api` prefix, CORS, global `ValidationPipe`); `app.module.ts` is the composition root | Configuration comes from the environment, never hardcoded |
-| **Modules** | One `*.module.ts` per feature, each declaring its own controller and providers | Every feature module is registered in `AppModule` |
-| **Guards** | `AuthGuard` validates the `Bearer` token on every protected route; `AdminGuard` additionally gates writes and all of `/users` | Reads are open to any signed-in user; writes are admin-only |
-| **Controllers** | Route mapping and request/response orchestration only, with the body validated against the `dto/` package below each one | No business logic in a controller; primitives parsed with Nest pipes |
-| **Services** | Every business rule and validation | Throws Nest HTTP exceptions, never a plain `Error` |
-| **Entities** | TypeORM mapping; repositories are injected into the services above | Relations state their `onDelete` behaviour explicitly |
-| **SQLite** | `better-sqlite3`, path from `SQLITE_PATH` | Only the four modules that inject a repository reach it |
+| A module column | One `*.module.ts`, `*.controller.ts` and `*.service.ts` per feature, with its `dto/` and `entities/` packages below | Every feature module is registered in `AppModule`; no business logic in a controller |
+| `src/auth` | The two guards plus the signing constants: `AuthGuard` validates the `Bearer` token, `AdminGuard` gates writes and all of `/users` | Reads are open to any signed-in user; writes are admin-only |
+| `dto/` | The `Create`/`Update` shapes each controller validates its body against | Validated by the global pipe with `whitelist` and `forbidNonWhitelisted` |
+| `entities/` | The TypeORM mapping, whose repository is injected into the service above it | Relations state their `onDelete` behaviour explicitly |
+| `SQLite` | `better-sqlite3`, path from `SQLITE_PATH` | Only the four modules that inject a repository reach it |
+| `src/common`, `src/types`, `src/interfaces` | Helpers, shared domain unions and the auth request/payload shapes | Imported across modules, with no wiring of their own |
 
-**What the diagram makes explicit about Trazo specifically**
+**How to read the arrows**
 
-- `src/auth` owns no entity and no `dto/` folder: `signIn` takes `email` and `password` as `@Body` params, and it reads users through `UsersService` rather than its own repository.
-- `src/home` has only a controller and a module — no service, no data.
-- `projects/events/project-user-removed.event.ts` is the one cross-module contract: `ProjectsService` emits it through `EventEmitter2` and `TasksService` handles it with `@OnEvent` to unassign that user's tasks. It is drawn in the shared band rather than as an arrow between the two services, which is what keeps the module columns free of crossing lines.
-- `common/`, `types/`, `interfaces/auth/` and `seeders/` sit in the shared band because they are imported across layers and have no wiring of their own.
+Every connector is orthogonal and runs in its own lane, so none of them cross. That is also why the columns sit in this order:
+
+- `app.module.ts` fans out through one distribution bus to all five modules — that is the DI wiring, nothing more.
+- The four modules that inject a TypeORM repository — `projects`, `sprints`, `tasks`, `users` — are grouped together on the left so their drops meet in a single collector bus before reaching SQLite. `auth` is deliberately left out of that bus: it owns no entity and no `dto/` folder, since `signIn` takes `email` and `password` as `@Body` params.
+- `auth` sits beside `users` because that is the module it actually reads through, which turns a long diagonal into one short two-way arrow.
+- The arrow into `src/common`/`src/types` and the one into `src/interfaces` each stand for all five modules, as the notes beside them say: `UserRequestInterface` in particular is read by every controller.
+
+**Two details specific to Trazo**
+
+- `projects/events/project-user-removed.event.ts` is the one cross-module contract: `ProjectsService` emits it through `EventEmitter2` and `TasksService` handles it with `@OnEvent` to unassign that user's tasks. It is drawn inside the `projects` column, as the package it really lives in, rather than as an arrow across the diagram.
+- `src/home` and `src/seeders` are left out on purpose. The first is scaffolding with a controller and a module but no service and no data; the second is a one-off CLI script used to populate a fresh database. Neither takes part in serving a request, so neither belongs in an architecture view.
