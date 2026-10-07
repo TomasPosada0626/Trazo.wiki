@@ -15,7 +15,7 @@ Our team consists of:
 
 ## Links
 - [[Deliverable 1]]
-- [[Deliverable 1.2]]
+- [[Deliverable 2]]
 - [[Frontend Style Guide]]
 - [[Frontend Programming Rules]]
 - [[Backend Style Guide]]
