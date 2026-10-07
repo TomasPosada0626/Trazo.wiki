@@ -52,20 +52,22 @@ The SPA's own layers, each tagged with the MVVM role it plays, with its real pac
 | ----- | ---- | ------------- |
 | `src/components/` | V | 22 presentational components in 7 packages: `shared/` (domain-agnostic primitives), `layout/`, `dashboard/`, `projects/`, `sprints/`, `tasks/`, `users/` |
 | `src/views/` | VM / V | The 14 route components, one package per entity plus `dashboard/` and `login/` |
-| `src/layouts/` | V | `AppLayout.vue` — the route-level shell the router mounts for every `/app` route |
+| `src/layouts/` | V | `AppLayout.vue` — the component the router mounts for the `/app` route, so it is the shell every authenticated view renders inside |
 | `src/stores/` | VM | `authstore.ts`, the only remaining Pinia store: it holds the session, since entity data now lives in the API |
 | `src/services/` | M | The five services — the single place in the SPA that performs HTTP calls |
-| `src/dtos/` | M | Per-entity `Create`/`Update` payload shapes sent to the API |
+| `src/dtos/` | M | Per-entity `Create`/`Update` payload shapes, consumed by the services that send them and by the views that build them |
 | `src/interfaces/` | M | The shapes the API returns |
 | `src/types/` | M | Shared domain unions (statuses, roles, priorities) |
 | `src/utils/` | — | Pure helpers with no state and no network access |
-| `src/assets/` | — | The Tailwind entry stylesheet |
 
 **Rules the arrows encode**
 
 - A view never talks to a store directly; it goes through a service. The only HTTP boundary is `src/services/`, which calls the API through the shared Axios client (`src/AxiosConfig.ts`), and that client is what attaches the `Bearer` token.
-- Components receive everything through `props` and emit changes; they import no service, which is why no arrow leaves that layer toward the model side.
+- `src/dtos/` points at both `src/views/` and `src/services/`: the Create/Edit views build the DTO and every entity service declares it as the type of its payload, so the same shape is what crosses the HTTP boundary.
+- `src/layouts/` sits between the router and the views because that is its real position: the router mounts `AppLayout.vue` as the component of `/app`, the child routes render inside its `<RouterView />`, and it reads the session through `AuthService`. `LoginView.vue` is the one view the router reaches directly, since `/login` lives outside that shell.
+- Components receive everything through `props` and emit changes; none of them imports a service, which is why no arrow runs from that layer to `src/services/`.
 - `src/router/index.ts` is not a layer: it is the entry point, and its `beforeEach` guard is what enforces `requiresAuth` / `requiresAdmin` / `guestOnly` before a view ever renders.
+- The Tailwind entry stylesheet (`src/assets/css/input.css`) is deliberately left out: `main.ts` imports it at build time, so it is an asset of the build rather than a layer with dependencies of its own.
 
 ---
 
